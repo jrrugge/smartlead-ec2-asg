@@ -28,21 +28,25 @@ jobs:
       - name: Check out the repo
         uses: actions/checkout@v4
 
-      - name: Log in to AWS with OIDC
-        uses: aws-actions/configure-aws-credentials@v4
-        with:
-          role-to-assume: arn:aws:iam::${{ vars.AWS_ACCOUNT_ID }}:role/smartlead-github-deploy
-          aws-region: ${{ env.AWS_REGION }}
-
-      - name: Log in to Amazon ECR
-        uses: aws-actions/amazon-ecr-login@v2
-
       - name: Work out the image tag
         run: echo "TAG=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
 
+      # A pull request only builds. It never touches AWS.
       - name: Build the image
         working-directory: app
         run: docker build --platform linux/amd64 -t "$IMAGE:$TAG" .
+
+      # Only a push to main logs in and publishes, using the image-only role.
+      - name: Log in to AWS with OIDC (image role)
+        if: github.event_name == 'push'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::${{ vars.AWS_ACCOUNT_ID }}:role/smartlead-github-app
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Log in to Amazon ECR
+        if: github.event_name == 'push'
+        uses: aws-actions/amazon-ecr-login@v2
 
       - name: Push the image
         if: github.event_name == 'push'
