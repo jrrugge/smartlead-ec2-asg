@@ -29,3 +29,6 @@ USER devops
 EXPOSE 8080
 
 ENTRYPOINT ["java", "-jar", "app.jar"]
+
+ARG APP_VERSION=dev
+ENV APP_VERSION=$APP_VERSION
