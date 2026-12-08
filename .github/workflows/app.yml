@@ -34,7 +34,7 @@ jobs:
       # A pull request only builds. It never touches AWS.
       - name: Build the image
         working-directory: app
-        run: docker build --build-arg APP_VERSION="$TAG" --platform linux/amd64 -t "$IMAGE:$TAG" .
+        run: docker build --platform linux/amd64 -t "$IMAGE:$TAG" .
 
       # Only a push to main logs in and publishes, using the image-only role.
       - name: Log in to AWS with OIDC (image role)

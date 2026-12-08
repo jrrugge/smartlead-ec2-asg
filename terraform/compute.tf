@@ -24,7 +24,7 @@ locals {
     COMPOSEEOF
 
     cd /opt/smartlead
-    ECR_IMAGE=${local.app_image} docker compose up -d
+    ECR_IMAGE=${local.app_image} APP_VERSION=${var.app_image_tag} docker compose up -d
   EOT
 }
 

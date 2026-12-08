@@ -51,6 +51,7 @@ services:
       - MANAGEMENT_OTLP_TRACING_EXPORT_ENABLED=false
       - OTEL_TRACES_EXPORTER=none
       - OTEL_METRICS_EXPORTER=none
+      - INFO_APP_VERSION=${APP_VERSION:-dev}
     healthcheck:
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && echo -e 'GET /actuator/health HTTP/1.1\r\nHost: localhost\r\n\r\n' >&3 && cat <&3 | grep -q '\"status\":\"UP\"'"]
       interval: 10s
