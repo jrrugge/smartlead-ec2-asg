@@ -9,6 +9,8 @@ resource "aws_ecr_repository" "app" {
   lifecycle {
     prevent_destroy = true
   }
+
+  image_tag_mutability = "IMMUTABLE"
 }
 
 resource "aws_ecr_lifecycle_policy" "app" {
