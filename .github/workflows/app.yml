@@ -48,6 +48,12 @@ jobs:
         if: github.event_name == 'push'
         uses: aws-actions/amazon-ecr-login@v2
 
-      - name: Push the image
+      # A tag is never overwritten. If it already exists, skip the push.
+      - name: Push the image (skip if this tag already exists)
         if: github.event_name == 'push'
-        run: docker push "$IMAGE:$TAG"
+        run: |
+          if docker manifest inspect "$IMAGE:$TAG" > /dev/null 2>&1; then
+            echo "Image $TAG already exists. Nothing to push."
+          else
+            docker push "$IMAGE:$TAG"
+          fi
