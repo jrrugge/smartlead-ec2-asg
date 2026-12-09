@@ -7,11 +7,11 @@ terraform {
 
     random = {
       source  = "hashicorp/random"
-      version = "~> 3.6"
+      version = "~> 3.7"
     }
   }
 
-  required_version = ">= 1.10"
+  required_version = ">= 1.11"
 
   backend "s3" {
     bucket       = "smartlead-tfstate-<ACCOUNT_ID>"

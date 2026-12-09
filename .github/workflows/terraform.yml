@@ -50,7 +50,7 @@ jobs:
       - name: Install Terraform
         uses: hashicorp/setup-terraform@v3
         with:
-          terraform_version: "1.10.5"
+          terraform_version: "1.17.3"
 
       - name: Check formatting
         run: terraform fmt -check -recursive -diff
@@ -61,8 +61,19 @@ jobs:
       - name: Validate
         run: terraform validate
 
+      # The plan is saved to a file. When a person has asked for an apply, the file
+      # is kept for one day so the apply job uses exactly this plan. It holds no
+      # passwords, because the database password is never written to a plan.
       - name: Plan
-        run: terraform plan -input=false -lock-timeout=60s
+        run: terraform plan -input=false -lock-timeout=60s -out=tfplan
+
+      - name: Keep the plan for the apply job
+        if: github.event_name == 'workflow_dispatch' && inputs.action == 'apply' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: tfplan
+          path: terraform/tfplan
+          retention-days: 1
 
   # The apply job waits for a person to approve the "prod" environment.
   # It runs only from the manual button, with "apply" chosen, on the main branch.
@@ -89,13 +100,17 @@ jobs:
       - name: Install Terraform
         uses: hashicorp/setup-terraform@v3
         with:
-          terraform_version: "1.10.5"
+          terraform_version: "1.17.3"
 
       - name: Init
         run: terraform init -input=false -backend-config="bucket=smartlead-tfstate-${{ vars.AWS_ACCOUNT_ID }}"
 
-      - name: Plan
-        run: terraform plan -input=false -lock-timeout=60s -out=tfplan
+      # Fetch the plan the person read. It is not planned again.
+      - name: Get the plan from the plan job
+        uses: actions/download-artifact@v4
+        with:
+          name: tfplan
+          path: terraform
 
-      - name: Apply
+      - name: Apply the saved plan
         run: terraform apply -input=false tfplan

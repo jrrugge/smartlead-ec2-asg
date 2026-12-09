@@ -27,9 +27,10 @@ resource "aws_db_instance" "main" {
   storage_type      = "gp2"
   storage_encrypted = true
 
-  db_name  = "smartlead"
-  username = "smartlead_app"
-  password = random_password.db.result
+  db_name             = "smartlead"
+  username            = "smartlead_app"
+  password_wo         = ephemeral.random_password.db.result
+  password_wo_version = local.db_password_version
 
   db_subnet_group_name   = aws_db_subnet_group.main.name
   vpc_security_group_ids = [aws_security_group.rds.id]
